@@ -54,8 +54,10 @@ public class ModelEgitici
             .Append(_ml.Transforms.LoadRawImageBytes(GoruntuKolonu, imageFolder: null, nameof(GoruntuKaydi.DosyaYolu)));
         IDataView hazirVeri = onIsleme.Fit(veri).Transform(veri);
 
-        // 3) Eğitim / test ayrımı (aynı kategori oranlarını korumak için etikete göre katmanlı)
-        var bolum = _ml.Data.TrainTestSplit(hazirVeri, testFraction: TestOrani, samplingKeyColumnName: EtiketAnahtarKolonu, seed: 1);
+        // 3) Eğitim / test ayrımı. Veri karıştırıldığı için rastgele bölünür.
+        // Not: samplingKeyColumnName verilmez; o parametre aynı değere sahip satırları aynı tarafa koyar,
+        // etiket kolonu verilirse bir kategorinin tamamı test setine düşer.
+        var bolum = _ml.Data.TrainTestSplit(hazirVeri, testFraction: TestOrani, seed: 1);
 
         // 4) Transfer öğrenme ile sınıflandırıcı
         var secenekler = new ImageClassificationTrainer.Options
@@ -69,8 +71,9 @@ public class ModelEgitici
             ValidationSet = bolum.TestSet,
             WorkspacePath = calismaKlasoru,
             TestOnTrainSet = false,
-            ReuseTrainSetBottleneckCachedValues = true,
-            ReuseValidationSetBottleneckCachedValues = true,
+            // Önbellek yeniden kullanılmaz: veri seti veya bölme değişirse eski özellikler yanlış sonuç verir.
+            ReuseTrainSetBottleneckCachedValues = false,
+            ReuseValidationSetBottleneckCachedValues = false,
             MetricsCallback = m => IlerlemeBildir(m)
         };
 
