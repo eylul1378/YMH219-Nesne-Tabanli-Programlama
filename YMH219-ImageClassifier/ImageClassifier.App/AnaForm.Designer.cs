@@ -88,7 +88,7 @@ partial class AnaForm
         //
         btnTopluTahmin.Enabled = false;
         btnTopluTahmin.Name = "btnTopluTahmin";
-        btnTopluTahmin.Size = new Size(170, 34);
+        btnTopluTahmin.Size = new Size(215, 34);
         btnTopluTahmin.TabIndex = 1;
         btnTopluTahmin.Text = "📁  &Toplu Tahmin (Klasör)...";
         btnTopluTahmin.UseVisualStyleBackColor = true;

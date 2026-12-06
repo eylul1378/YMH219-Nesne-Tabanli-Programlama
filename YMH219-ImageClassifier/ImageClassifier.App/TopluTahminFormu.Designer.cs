@@ -89,7 +89,7 @@ partial class TopluTahminFormu
         btnKaydet.Name = "btnKaydet";
         btnKaydet.Size = new Size(150, 34);
         btnKaydet.TabIndex = 3;
-        btnKaydet.Text = "Sonuçları &Kaydet...";
+        btnKaydet.Text = "Sonuçları Kay&det...";
         btnKaydet.UseVisualStyleBackColor = true;
         btnKaydet.Click += btnKaydet_Click;
         //
