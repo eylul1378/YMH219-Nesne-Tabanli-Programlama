@@ -26,6 +26,10 @@ partial class AnaForm
         pbGorsel = new PictureBox();
         lblIpucu = new Label();
         grpSonuc = new GroupBox();
+        lvSkorlar = new ListView();
+        colKategori = new ColumnHeader();
+        colOlasilik = new ColumnHeader();
+        lblSkorlarBaslik = new Label();
         lblDosya = new Label();
         lblUyari = new Label();
         lblGuven = new Label();
@@ -127,6 +131,8 @@ partial class AnaForm
         //
         // grpSonuc
         //
+        grpSonuc.Controls.Add(lvSkorlar);
+        grpSonuc.Controls.Add(lblSkorlarBaslik);
         grpSonuc.Controls.Add(lblDosya);
         grpSonuc.Controls.Add(lblUyari);
         grpSonuc.Controls.Add(lblGuven);
@@ -201,6 +207,39 @@ partial class AnaForm
         lblDosya.Size = new Size(340, 40);
         lblDosya.Text = "";
         //
+        // lblSkorlarBaslik
+        //
+        lblSkorlarBaslik.Dock = DockStyle.Top;
+        lblSkorlarBaslik.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        lblSkorlarBaslik.Name = "lblSkorlarBaslik";
+        lblSkorlarBaslik.Size = new Size(340, 26);
+        lblSkorlarBaslik.Text = "Tüm kategorilerin güven skorları:";
+        lblSkorlarBaslik.TextAlign = ContentAlignment.BottomLeft;
+        //
+        // lvSkorlar
+        //
+        lvSkorlar.Columns.AddRange(new ColumnHeader[] { colKategori, colOlasilik });
+        lvSkorlar.Dock = DockStyle.Fill;
+        lvSkorlar.Font = new Font("Segoe UI", 10F);
+        lvSkorlar.FullRowSelect = true;
+        lvSkorlar.GridLines = true;
+        lvSkorlar.HeaderStyle = ColumnHeaderStyle.Nonclickable;
+        lvSkorlar.Name = "lvSkorlar";
+        lvSkorlar.TabStop = false;
+        lvSkorlar.UseCompatibleStateImageBehavior = false;
+        lvSkorlar.View = View.Details;
+        //
+        // colKategori
+        //
+        colKategori.Text = "Kategori";
+        colKategori.Width = 200;
+        //
+        // colOlasilik
+        //
+        colOlasilik.Text = "Olasılık";
+        colOlasilik.TextAlign = HorizontalAlignment.Right;
+        colOlasilik.Width = 100;
+        //
         // statusStrip1
         //
         statusStrip1.Items.AddRange(new ToolStripItem[] { lblDurum });
@@ -261,6 +300,10 @@ partial class AnaForm
     private Label lblGuven;
     private Label lblUyari;
     private Label lblDosya;
+    private Label lblSkorlarBaslik;
+    private ListView lvSkorlar;
+    private ColumnHeader colKategori;
+    private ColumnHeader colOlasilik;
     private StatusStrip statusStrip1;
     private ToolStripStatusLabel lblDurum;
 }

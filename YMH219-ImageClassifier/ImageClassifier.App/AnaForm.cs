@@ -165,6 +165,19 @@ public partial class AnaForm : Form
             ? $"⚠ Güven düşük (%{DusukGuvenEsigi * 100:0} altında). Görüntü modelin tanıdığı kategorilerden " +
               "birine ait olmayabilir veya birden fazla kategoriye benziyor olabilir."
             : "";
+
+        // Tüm kategoriler, olasılığa göre büyükten küçüğe
+        lvSkorlar.BeginUpdate();
+        lvSkorlar.Items.Clear();
+        foreach (var skor in sonuc.TumSkorlar)
+        {
+            var satir = new ListViewItem(KategoriAdlari.Gosterim(skor.Kategori));
+            satir.SubItems.Add($"%{skor.Olasilik * 100:0.0}");
+            if (skor.Kategori == sonuc.Kategori)
+                satir.Font = new Font(lvSkorlar.Font, FontStyle.Bold);
+            lvSkorlar.Items.Add(satir);
+        }
+        lvSkorlar.EndUpdate();
     }
 
     private void SonucuTemizle()
@@ -174,6 +187,7 @@ public partial class AnaForm : Form
         prgGuven.Value = 0;
         lblGuven.Text = "";
         lblUyari.Text = "";
+        lvSkorlar.Items.Clear();
     }
 
     // ---------------------------------------------------------------
