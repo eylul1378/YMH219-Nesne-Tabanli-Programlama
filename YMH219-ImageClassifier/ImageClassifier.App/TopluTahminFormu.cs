@@ -8,6 +8,7 @@ namespace ImageClassifier.App;
 public partial class TopluTahminFormu : Form
 {
     private readonly TopluTahminci _tahminci;
+    private readonly IReadOnlyList<string> _kategoriler;
     private CancellationTokenSource? _iptal;
     private List<TopluSonucSatiri> _sonuclar = new();
     private string? _klasor;
@@ -16,6 +17,7 @@ public partial class TopluTahminFormu : Form
     {
         InitializeComponent();
         _tahminci = new TopluTahminci(siniflandirici);
+        _kategoriler = siniflandirici.Kategoriler;
     }
 
     private bool Calisiyor => _iptal != null;
@@ -139,6 +141,31 @@ public partial class TopluTahminFormu : Form
             $"Başarılı: {basarili},  Hatalı/okunamayan: {hatali}" +
             (dogruluk.HasValue ? $",  Doğruluk (klasör adına göre): %{dogruluk.Value * 100:0.0}" : "") +
             $"\nKategori dağılımı:  {dagilim}";
+    }
+
+    private void btnKaydet_Click(object? sender, EventArgs e)
+    {
+        if (_sonuclar.Count == 0) return;
+
+        using var dlg = new SaveFileDialog
+        {
+            Title = "Tahmin Sonuçlarını Kaydet",
+            Filter = "CSV - Excel ile açılır (*.csv)|*.csv|Metin raporu (*.txt)|*.txt",
+            FileName = $"tahmin_sonuclari_{DateTime.Now:yyyyMMdd_HHmmss}"
+        };
+        if (dlg.ShowDialog(this) != DialogResult.OK) return;
+
+        try
+        {
+            SonucKaydedici.Kaydet(_sonuclar, _kategoriler, dlg.FileName, _klasor);
+            MessageBox.Show(this, $"{_sonuclar.Count} sonuç kaydedildi:\n{dlg.FileName}", "Kaydedildi",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            MessageBox.Show(this, "Sonuçlar kaydedilemedi:\n" + ex.Message, "Hata",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 
     private void btnIptal_Click(object? sender, EventArgs e)

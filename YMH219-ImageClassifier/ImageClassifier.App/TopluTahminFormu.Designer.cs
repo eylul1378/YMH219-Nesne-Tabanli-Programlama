@@ -91,7 +91,7 @@ partial class TopluTahminFormu
         btnKaydet.TabIndex = 3;
         btnKaydet.Text = "Sonuçları &Kaydet...";
         btnKaydet.UseVisualStyleBackColor = true;
-        btnKaydet.Visible = false;
+        btnKaydet.Click += btnKaydet_Click;
         //
         // lblKlasor
         //
