@@ -73,6 +73,13 @@ public partial class AnaForm : Form
             await ModelYukleAsync(dlg.FileName);
     }
 
+    private void btnTopluTahmin_Click(object? sender, EventArgs e)
+    {
+        if (_siniflandirici == null) return;
+        using var form = new TopluTahminFormu(_siniflandirici);
+        form.ShowDialog(this);
+    }
+
     // ---------------------------------------------------------------
     // Görüntü seçme ve tahmin
     // ---------------------------------------------------------------
@@ -214,6 +221,7 @@ public partial class AnaForm : Form
         btnGorselSec.Enabled = !mesgul && _siniflandirici != null;
         // Düz (Flat) butonlarda pasif durum rengi otomatik soluklaşmaz; kullanıcı fark etsin diye griye çekilir.
         btnGorselSec.BackColor = btnGorselSec.Enabled ? Color.FromArgb(46, 125, 50) : Color.Gray;
+        btnTopluTahmin.Enabled = btnGorselSec.Enabled;
         btnModelSec.Enabled = !mesgul;
         UseWaitCursor = mesgul;
         if (mesaj != null) DurumYaz(mesaj);

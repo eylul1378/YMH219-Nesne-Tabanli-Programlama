@@ -20,6 +20,7 @@ partial class AnaForm
         pnlUst = new FlowLayoutPanel();
         btnGorselSec = new Button();
         btnModelSec = new Button();
+        btnTopluTahmin = new Button();
         lblModel = new Label();
         tblAna = new TableLayoutPanel();
         pnlGorsel = new Panel();
@@ -50,6 +51,7 @@ partial class AnaForm
         // pnlUst
         //
         pnlUst.Controls.Add(btnGorselSec);
+        pnlUst.Controls.Add(btnTopluTahmin);
         pnlUst.Controls.Add(btnModelSec);
         pnlUst.Controls.Add(lblModel);
         pnlUst.Dock = DockStyle.Top;
@@ -81,6 +83,16 @@ partial class AnaForm
         btnModelSec.Text = "&Model Değiştir...";
         btnModelSec.UseVisualStyleBackColor = true;
         btnModelSec.Click += btnModelSec_Click;
+        //
+        // btnTopluTahmin
+        //
+        btnTopluTahmin.Enabled = false;
+        btnTopluTahmin.Name = "btnTopluTahmin";
+        btnTopluTahmin.Size = new Size(170, 34);
+        btnTopluTahmin.TabIndex = 1;
+        btnTopluTahmin.Text = "📁  &Toplu Tahmin (Klasör)...";
+        btnTopluTahmin.UseVisualStyleBackColor = true;
+        btnTopluTahmin.Click += btnTopluTahmin_Click;
         //
         // lblModel
         //
@@ -287,6 +299,7 @@ partial class AnaForm
     private FlowLayoutPanel pnlUst;
     private Button btnGorselSec;
     private Button btnModelSec;
+    private Button btnTopluTahmin;
     private Label lblModel;
     private TableLayoutPanel tblAna;
     private Panel pnlGorsel;
