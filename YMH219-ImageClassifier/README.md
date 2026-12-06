@@ -81,6 +81,7 @@ dotnet run --project YMH219-ImageClassifier/ImageClassifier.App
 
 1. Veri setini indirip `YMH219-ImageClassifier/Veri/` klasörüne açın (sonuç: `Veri/flower_photos/daisy/...`):
    ```powershell
+   mkdir YMH219-ImageClassifier\Veri
    cd YMH219-ImageClassifier\Veri
    curl.exe -L -o flower_photos.tgz https://storage.googleapis.com/download.tensorflow.org/example_images/flower_photos.tgz
    tar -xzf flower_photos.tgz
