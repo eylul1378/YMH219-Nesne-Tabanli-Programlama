@@ -5,6 +5,8 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Translator.Core", "Translator.Core\Translator.Core.csproj", "{ABAE6965-A988-45A7-B286-5A90A76FC6C6}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Translator.App", "Translator.App\Translator.App.csproj", "{3C70C769-1B73-4023-8682-4E59E56BB2CD}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +29,18 @@ Global
 		{ABAE6965-A988-45A7-B286-5A90A76FC6C6}.Release|x64.Build.0 = Release|Any CPU
 		{ABAE6965-A988-45A7-B286-5A90A76FC6C6}.Release|x86.ActiveCfg = Release|Any CPU
 		{ABAE6965-A988-45A7-B286-5A90A76FC6C6}.Release|x86.Build.0 = Release|Any CPU
+		{3C70C769-1B73-4023-8682-4E59E56BB2CD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3C70C769-1B73-4023-8682-4E59E56BB2CD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3C70C769-1B73-4023-8682-4E59E56BB2CD}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{3C70C769-1B73-4023-8682-4E59E56BB2CD}.Debug|x64.Build.0 = Debug|Any CPU
+		{3C70C769-1B73-4023-8682-4E59E56BB2CD}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{3C70C769-1B73-4023-8682-4E59E56BB2CD}.Debug|x86.Build.0 = Debug|Any CPU
+		{3C70C769-1B73-4023-8682-4E59E56BB2CD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3C70C769-1B73-4023-8682-4E59E56BB2CD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3C70C769-1B73-4023-8682-4E59E56BB2CD}.Release|x64.ActiveCfg = Release|Any CPU
+		{3C70C769-1B73-4023-8682-4E59E56BB2CD}.Release|x64.Build.0 = Release|Any CPU
+		{3C70C769-1B73-4023-8682-4E59E56BB2CD}.Release|x86.ActiveCfg = Release|Any CPU
+		{3C70C769-1B73-4023-8682-4E59E56BB2CD}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
