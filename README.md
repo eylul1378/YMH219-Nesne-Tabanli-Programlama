@@ -12,6 +12,7 @@ Tüm projeler **C# / .NET / Windows Forms** ile Visual Studio üzerinde gelişti
 | 5 | Speech App | [YMH219-SpeechApp](YMH219-SpeechApp) | Text-to-Speech ve Speech-to-Text |
 | 6 | Yüz Tanıma | [YMH219-FaceRecognition](YMH219-FaceRecognition) | OpenCvSharp ile yüz algılama ve LBPH tanıma |
 | 7 | Görüntü Sınıflandırma | [YMH219-ImageClassifier](YMH219-ImageClassifier) | ML.NET ile eğitilmiş model ile 5 çiçek türünü tahmin etme |
+| 8 | Çok Dilli Çeviri (API) | [YMH219-Translator](YMH219-Translator) | HttpClient + async/await ile MyMemory API'den çeviri, JSON çözümleme |
 
 Her proje klasöründe kendi çözüm dosyası (`.sln`), `.gitignore` ve `README.md` dosyası bulunur.
 
