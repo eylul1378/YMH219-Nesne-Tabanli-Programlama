@@ -9,16 +9,29 @@ public partial class AnaForm : Form
     private readonly CeviriGecmisi _gecmis = new();
     private readonly string _gecmisDosyasi = CeviriGecmisi.VarsayilanDosya();
     private readonly SesliOkuyucu _okuyucu = new();
+    private readonly BaslangicSecenekleri? _baslangic;
     private CeviriSonucu? _sonSonuc;
     private CancellationTokenSource? _iptal;
 
     public AnaForm() : this(new CeviriServisi()) { }
 
     /// <summary>Form, çeviri servisini dışarıdan alır; böylece başka bir servisle de çalışabilir.</summary>
-    public AnaForm(ICeviriServisi servis)
+    public AnaForm(ICeviriServisi servis, BaslangicSecenekleri? baslangic = null)
     {
         InitializeComponent();
         _servis = servis;
+        _baslangic = baslangic;
+        Shown += AnaForm_Shown;
+    }
+
+    /// <summary>Komut satırından metin verildiyse, form göründükten sonra çeviriyi kendisi başlatır.</summary>
+    private async void AnaForm_Shown(object? sender, EventArgs e)
+    {
+        if (_baslangic?.Metin == null) return;
+        if (_baslangic.Kaynak != null) cmbKaynak.SelectedItem = _baslangic.Kaynak;
+        if (_baslangic.Hedef != null) cmbHedef.SelectedItem = _baslangic.Hedef;
+        txtKaynak.Text = _baslangic.Metin;
+        await CevirAsync();
     }
 
     private bool CeviriSuruyor => _iptal != null;
