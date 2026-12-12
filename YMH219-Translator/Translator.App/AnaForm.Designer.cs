@@ -35,6 +35,11 @@ partial class AnaForm
         btnIptal = new Button();
         btnKopyala = new Button();
         btnTemizle = new Button();
+        grpGecmis = new GroupBox();
+        lstGecmis = new ListBox();
+        pnlGecmisButonlar = new FlowLayoutPanel();
+        btnGecmisKaydet = new Button();
+        btnGecmisTemizle = new Button();
         statusStrip1 = new StatusStrip();
         lblDurum = new ToolStripStatusLabel();
         prgIstek = new ToolStripProgressBar();
@@ -241,6 +246,59 @@ partial class AnaForm
         btnTemizle.UseVisualStyleBackColor = true;
         btnTemizle.Click += btnTemizle_Click;
         //
+        // grpGecmis
+        //
+        grpGecmis.Controls.Add(lstGecmis);
+        grpGecmis.Controls.Add(pnlGecmisButonlar);
+        grpGecmis.Dock = DockStyle.Bottom;
+        grpGecmis.Name = "grpGecmis";
+        grpGecmis.Padding = new Padding(8);
+        grpGecmis.Size = new Size(980, 170);
+        grpGecmis.TabIndex = 3;
+        grpGecmis.TabStop = false;
+        grpGecmis.Text = "Çeviri Geçmişi  (bir kayda çift tıklayınca çeviri geri yüklenir)";
+        //
+        // lstGecmis
+        //
+        lstGecmis.Dock = DockStyle.Fill;
+        lstGecmis.Font = new Font("Segoe UI", 9.75F);
+        lstGecmis.HorizontalScrollbar = true;
+        lstGecmis.IntegralHeight = false;
+        lstGecmis.Name = "lstGecmis";
+        lstGecmis.TabIndex = 0;
+        lstGecmis.DoubleClick += lstGecmis_DoubleClick;
+        lstGecmis.KeyDown += lstGecmis_KeyDown;
+        //
+        // pnlGecmisButonlar
+        //
+        pnlGecmisButonlar.Controls.Add(btnGecmisKaydet);
+        pnlGecmisButonlar.Controls.Add(btnGecmisTemizle);
+        pnlGecmisButonlar.Dock = DockStyle.Right;
+        pnlGecmisButonlar.FlowDirection = FlowDirection.TopDown;
+        pnlGecmisButonlar.Name = "pnlGecmisButonlar";
+        pnlGecmisButonlar.Padding = new Padding(6, 0, 0, 0);
+        pnlGecmisButonlar.Size = new Size(160, 138);
+        pnlGecmisButonlar.TabIndex = 1;
+        pnlGecmisButonlar.WrapContents = false;
+        //
+        // btnGecmisKaydet
+        //
+        btnGecmisKaydet.Name = "btnGecmisKaydet";
+        btnGecmisKaydet.Size = new Size(145, 34);
+        btnGecmisKaydet.TabIndex = 0;
+        btnGecmisKaydet.Text = "Geçmişi Kaydet...";
+        btnGecmisKaydet.UseVisualStyleBackColor = true;
+        btnGecmisKaydet.Click += btnGecmisKaydet_Click;
+        //
+        // btnGecmisTemizle
+        //
+        btnGecmisTemizle.Name = "btnGecmisTemizle";
+        btnGecmisTemizle.Size = new Size(145, 34);
+        btnGecmisTemizle.TabIndex = 1;
+        btnGecmisTemizle.Text = "Geçmişi Temizle";
+        btnGecmisTemizle.UseVisualStyleBackColor = true;
+        btnGecmisTemizle.Click += btnGecmisTemizle_Click;
+        //
         // statusStrip1
         //
         statusStrip1.Items.AddRange(new ToolStripItem[] { lblDurum, prgIstek, lblServis });
@@ -272,9 +330,10 @@ partial class AnaForm
         //
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(980, 600);
+        ClientSize = new Size(980, 760);
         Controls.Add(tblMetin);
         Controls.Add(pnlButonlar);
+        Controls.Add(grpGecmis);
         Controls.Add(tblDiller);
         Controls.Add(statusStrip1);
         KeyPreview = true;
@@ -319,6 +378,11 @@ partial class AnaForm
     private Button btnIptal;
     private Button btnKopyala;
     private Button btnTemizle;
+    private GroupBox grpGecmis;
+    private ListBox lstGecmis;
+    private FlowLayoutPanel pnlGecmisButonlar;
+    private Button btnGecmisKaydet;
+    private Button btnGecmisTemizle;
     private StatusStrip statusStrip1;
     private ToolStripStatusLabel lblDurum;
     private ToolStripProgressBar prgIstek;

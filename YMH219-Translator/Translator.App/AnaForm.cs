@@ -6,6 +6,8 @@ namespace Translator.App;
 public partial class AnaForm : Form
 {
     private readonly ICeviriServisi _servis;
+    private readonly CeviriGecmisi _gecmis = new();
+    private readonly string _gecmisDosyasi = CeviriGecmisi.VarsayilanDosya();
     private CancellationTokenSource? _iptal;
 
     public AnaForm() : this(new CeviriServisi()) { }
@@ -27,6 +29,9 @@ public partial class AnaForm : Form
         cmbHedef.SelectedItem = Diller.Ingilizce;
 
         lblServis.Text = "Servis: " + _servis.Ad;
+        _gecmis.Degisti += (_, _) => GecmisListesiniYenile();
+        GecmisiYukle();
+        GecmisListesiniYenile();
         SayaciGuncelle();
         ArayuzuGuncelle();
         // Form henüz gösterilmediği için Focus() işe yaramaz; açılışta imlecin metin kutusunda olması için ActiveControl kullanılır.
@@ -58,6 +63,8 @@ public partial class AnaForm : Form
         {
             CeviriSonucu sonuc = await _servis.CevirAsync(txtKaynak.Text, kaynak, hedef, _iptal.Token);
             SonucuGoster(sonuc);
+            _gecmis.Ekle(sonuc);
+            GecmisiOtomatikKaydet();
         }
         catch (OperationCanceledException)
         {
@@ -113,6 +120,106 @@ public partial class AnaForm : Form
     }
 
     private void btnIptal_Click(object? sender, EventArgs e) => _iptal?.Cancel();
+
+    // ---------------------------------------------------------------
+    // Çeviri geçmişi
+    // ---------------------------------------------------------------
+
+    /// <summary>Açılışta, önceki oturumlardan kalan geçmişi JSON dosyasından yükler.</summary>
+    private void GecmisiYukle()
+    {
+        try
+        {
+            if (_gecmis.JsonYukle(_gecmisDosyasi))
+                DurumYaz($"Önceki çeviri geçmişi yüklendi ({_gecmis.Kayitlar.Count} kayıt).");
+        }
+        catch (InvalidDataException ex)
+        {
+            MessageBox.Show(this, ex.Message + "\n\nYeni, boş bir geçmişle devam ediliyor.", "Geçmiş Okunamadı",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            DurumYaz("Çeviri geçmişi okunamadı: " + ex.Message);
+        }
+    }
+
+    /// <summary>Her çeviriden sonra geçmiş dosyaya yazılır; yazılamazsa çeviri yine de gösterilir.</summary>
+    private void GecmisiOtomatikKaydet()
+    {
+        try
+        {
+            _gecmis.JsonKaydet(_gecmisDosyasi);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            DurumYaz("Uyarı: çeviri geçmişi dosyaya yazılamadı (" + ex.Message + ")");
+        }
+    }
+
+    private void GecmisListesiniYenile()
+    {
+        lstGecmis.BeginUpdate();
+        lstGecmis.Items.Clear();
+        foreach (var kayit in _gecmis.Kayitlar)
+            lstGecmis.Items.Add(kayit);
+        lstGecmis.EndUpdate();
+        grpGecmis.Text = $"Çeviri Geçmişi ({_gecmis.Kayitlar.Count})  —  bir kayda çift tıklayınca çeviri geri yüklenir";
+        btnGecmisKaydet.Enabled = btnGecmisTemizle.Enabled = _gecmis.Kayitlar.Count > 0;
+    }
+
+    /// <summary>Geçmişteki bir çeviriyi (diller dahil) ekrana geri getirir.</summary>
+    private void lstGecmis_DoubleClick(object? sender, EventArgs e)
+    {
+        if (CeviriSuruyor || lstGecmis.SelectedItem is not CeviriSonucu kayit) return;
+
+        cmbKaynak.SelectedItem = Diller.Bul(kayit.Kaynak.Kod) ?? Diller.Otomatik;
+        cmbHedef.SelectedItem = Diller.Bul(kayit.Hedef.Kod) ?? Diller.Ingilizce;
+        txtKaynak.Text = kayit.KaynakMetin;
+        SonucuGoster(kayit);
+        DurumYaz($"Geçmişten yüklendi: {kayit.Zaman:dd.MM.yyyy HH:mm}");
+    }
+
+    /// <summary>Klavyeyle de geri yüklenebilsin: listede Enter.</summary>
+    private void lstGecmis_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyCode != Keys.Enter) return;
+        e.SuppressKeyPress = true;
+        lstGecmis_DoubleClick(sender, e);
+    }
+
+    private void btnGecmisKaydet_Click(object? sender, EventArgs e)
+    {
+        using var dlg = new SaveFileDialog
+        {
+            Title = "Çeviri Geçmişini Kaydet",
+            Filter = "Metin dosyası (*.txt)|*.txt|CSV - Excel ile açılır (*.csv)|*.csv",
+            FileName = $"ceviri_gecmisi_{DateTime.Now:yyyyMMdd_HHmm}"
+        };
+        if (dlg.ShowDialog(this) != DialogResult.OK) return;
+
+        try
+        {
+            _gecmis.DisaAktar(dlg.FileName);
+            DurumYaz($"Geçmiş kaydedildi: {dlg.FileName}");
+            MessageBox.Show(this, $"{_gecmis.Kayitlar.Count} çeviri kaydedildi.", "Kaydedildi",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            MessageBox.Show(this, "Geçmiş kaydedilemedi:\n" + ex.Message, "Hata",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private void btnGecmisTemizle_Click(object? sender, EventArgs e)
+    {
+        if (MessageBox.Show(this, "Tüm çeviri geçmişi silinsin mi?", "Geçmişi Temizle",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+        _gecmis.Temizle();
+        GecmisiOtomatikKaydet();
+        DurumYaz("Çeviri geçmişi temizlendi.");
+    }
 
     // ---------------------------------------------------------------
     // Diğer butonlar ve kısayollar
