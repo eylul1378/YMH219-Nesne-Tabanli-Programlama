@@ -6,6 +6,7 @@ namespace Translator.Core;
 public sealed record Dil(string Kod, string Ad)
 {
     /// <summary>Kaynak dilin servis tarafından otomatik bulunmasını ifade eden özel değer.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
     public bool OtomatikAlgila => Kod == Diller.OtomatikKod;
 
     public override string ToString() => OtomatikAlgila ? Ad : $"{Ad} ({Kod})";
