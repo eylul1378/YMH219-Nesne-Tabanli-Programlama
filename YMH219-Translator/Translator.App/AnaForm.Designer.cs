@@ -40,6 +40,7 @@ partial class AnaForm
         btnCevir = new Button();
         btnIptal = new Button();
         btnKopyala = new Button();
+        btnSesliOku = new Button();
         btnTemizle = new Button();
         grpGecmis = new GroupBox();
         lstGecmis = new ListBox();
@@ -237,6 +238,7 @@ partial class AnaForm
         pnlButonlar.Controls.Add(btnCevir);
         pnlButonlar.Controls.Add(btnIptal);
         pnlButonlar.Controls.Add(btnKopyala);
+        pnlButonlar.Controls.Add(btnSesliOku);
         pnlButonlar.Controls.Add(btnTemizle);
         pnlButonlar.Dock = DockStyle.Bottom;
         pnlButonlar.Name = "pnlButonlar";
@@ -276,6 +278,15 @@ partial class AnaForm
         btnKopyala.Text = "Çeviriyi Kopyala";
         btnKopyala.UseVisualStyleBackColor = true;
         btnKopyala.Click += btnKopyala_Click;
+        //
+        // btnSesliOku
+        //
+        btnSesliOku.Name = "btnSesliOku";
+        btnSesliOku.Size = new Size(140, 36);
+        btnSesliOku.TabIndex = 3;
+        btnSesliOku.Text = "🔊 Sesli Oku";
+        btnSesliOku.UseVisualStyleBackColor = true;
+        btnSesliOku.Click += btnSesliOku_Click;
         //
         // btnTemizle
         //
@@ -425,6 +436,7 @@ partial class AnaForm
     private Button btnCevir;
     private Button btnIptal;
     private Button btnKopyala;
+    private Button btnSesliOku;
     private Button btnTemizle;
     private GroupBox grpGecmis;
     private ListBox lstGecmis;

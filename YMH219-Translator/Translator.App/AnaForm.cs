@@ -8,6 +8,8 @@ public partial class AnaForm : Form
     private readonly ICeviriServisi _servis;
     private readonly CeviriGecmisi _gecmis = new();
     private readonly string _gecmisDosyasi = CeviriGecmisi.VarsayilanDosya();
+    private readonly SesliOkuyucu _okuyucu = new();
+    private CeviriSonucu? _sonSonuc;
     private CancellationTokenSource? _iptal;
 
     public AnaForm() : this(new CeviriServisi()) { }
@@ -29,6 +31,12 @@ public partial class AnaForm : Form
         cmbHedef.SelectedItem = Diller.Ingilizce;
 
         HizliSecimMenusunuOlustur();
+        // Okuma bitince buton eski hâline döner (olay arka plandan gelebilir; form kapanıyorsa dokunulmaz).
+        _okuyucu.Bitti += (_, _) =>
+        {
+            if (IsDisposed || !IsHandleCreated) return;
+            BeginInvoke(() => { if (!btnSesliOku.IsDisposed) btnSesliOku.Text = "🔊 Sesli Oku"; });
+        };
         lblServis.Text = "Servis: " + _servis.Ad;
         _gecmis.Degisti += (_, _) => GecmisListesiniYenile();
         GecmisiYukle();
@@ -118,6 +126,8 @@ public partial class AnaForm : Form
 
     private void SonucuGoster(CeviriSonucu sonuc)
     {
+        _okuyucu.Durdur();
+        _sonSonuc = sonuc;
         txtSonuc.Text = sonuc.CevrilmisMetin;
 
         var bilgi = new StringBuilder();
@@ -293,8 +303,44 @@ public partial class AnaForm : Form
         }
     }
 
+    /// <summary>Çevrilen metni hedef dilin sesiyle okur; okurken tekrar basılırsa durdurur.</summary>
+    private async void btnSesliOku_Click(object? sender, EventArgs e)
+    {
+        if (_okuyucu.Okuyor)
+        {
+            _okuyucu.Durdur();
+            DurumYaz("Sesli okuma durduruldu.");
+            return;
+        }
+
+        if (_sonSonuc == null || txtSonuc.TextLength == 0)
+        {
+            MessageBox.Show(this, "Okunacak çeviri yok. Önce bir metin çevirin.", "Sesli Okuma",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        btnSesliOku.Enabled = false;
+        try
+        {
+            await _okuyucu.OkuAsync(_sonSonuc.CevrilmisMetin, _sonSonuc.Hedef);
+            btnSesliOku.Text = "■ Durdur";
+            DurumYaz($"Sesli okunuyor ({_sonSonuc.Hedef.Ad})...");
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.COMException)
+        {
+            MessageBox.Show(this, ex.Message, "Sesli Okuma", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        finally
+        {
+            btnSesliOku.Enabled = true;
+        }
+    }
+
     private void btnTemizle_Click(object? sender, EventArgs e)
     {
+        _okuyucu.Durdur();
+        _sonSonuc = null;
         txtKaynak.Clear();
         txtSonuc.Clear();
         lblBilgi.Text = "";
@@ -338,5 +384,9 @@ public partial class AnaForm : Form
 
     private void DurumYaz(string mesaj) => lblDurum.Text = mesaj;
 
-    private void AnaForm_FormClosing(object? sender, FormClosingEventArgs e) => _iptal?.Cancel();
+    private void AnaForm_FormClosing(object? sender, FormClosingEventArgs e)
+    {
+        _iptal?.Cancel();
+        _okuyucu.Dispose();
+    }
 }
