@@ -44,6 +44,18 @@ public static class Diller
     /// <summary>Kaynak dil listesi: başta "otomatik algıla" seçeneği vardır.</summary>
     public static IReadOnlyList<Dil> KaynakDiller { get; } = new[] { Otomatik }.Concat(Tumu).ToList();
 
+    /// <summary>Menüden tek tıkla seçilebilen, sık kullanılan dil çiftleri.</summary>
+    public static IReadOnlyList<(Dil Kaynak, Dil Hedef)> HazirCiftler { get; } = new List<(Dil, Dil)>
+    {
+        (Turkce, Ingilizce),
+        (Ingilizce, Turkce),
+        (Turkce, new Dil("de", "Almanca")),
+        (new Dil("de", "Almanca"), Turkce),
+        (Turkce, new Dil("fr", "Fransızca")),
+        (Otomatik, Turkce),
+        (Otomatik, Ingilizce)
+    };
+
     /// <summary>Koda göre dili bulur; bilinmeyen kodda null döner.</summary>
     public static Dil? Bul(string? kod) =>
         string.IsNullOrWhiteSpace(kod)

@@ -28,6 +28,7 @@ public partial class AnaForm : Form
         cmbKaynak.SelectedItem = Diller.Otomatik;
         cmbHedef.SelectedItem = Diller.Ingilizce;
 
+        HizliSecimMenusunuOlustur();
         lblServis.Text = "Servis: " + _servis.Ad;
         _gecmis.Degisti += (_, _) => GecmisListesiniYenile();
         GecmisiYukle();
@@ -37,6 +38,35 @@ public partial class AnaForm : Form
         // Form henüz gösterilmediği için Focus() işe yaramaz; açılışta imlecin metin kutusunda olması için ActiveControl kullanılır.
         ActiveControl = txtKaynak;
     }
+
+    /// <summary>
+    /// "Hızlı Dil Seçimi" menüsünü hazır dil çiftlerinden oluşturur (Ctrl+1, Ctrl+2, ...).
+    /// Menü elemanları koddan üretildiği için yeni bir çift eklemek için yalnızca listeye eklemek yeterlidir.
+    /// </summary>
+    private void HizliSecimMenusunuOlustur()
+    {
+        int sira = 1;
+        foreach (var (kaynak, hedef) in Diller.HazirCiftler)
+        {
+            var oge = new ToolStripMenuItem($"{kaynak.Ad}  →  {hedef.Ad}");
+            if (sira <= 9)
+                oge.ShortcutKeys = Keys.Control | (Keys.D0 + sira);
+            oge.Click += (_, _) => DilCiftiniSec(kaynak, hedef);
+            mnuHizliSecim.DropDownItems.Add(oge);
+            sira++;
+        }
+    }
+
+    private void DilCiftiniSec(Dil kaynak, Dil hedef)
+    {
+        if (CeviriSuruyor) return;
+        cmbKaynak.SelectedItem = Diller.Bul(kaynak.Kod);
+        cmbHedef.SelectedItem = Diller.Bul(hedef.Kod);
+        DurumYaz($"Dil çifti seçildi: {kaynak.Ad} → {hedef.Ad}");
+        txtKaynak.Focus();
+    }
+
+    private void mnuCikis_Click(object? sender, EventArgs e) => Close();
 
     // ---------------------------------------------------------------
     // Çeviri

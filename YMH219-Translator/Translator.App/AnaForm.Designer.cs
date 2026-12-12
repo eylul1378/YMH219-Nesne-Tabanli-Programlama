@@ -17,6 +17,12 @@ partial class AnaForm
 
     private void InitializeComponent()
     {
+        menuStrip1 = new MenuStrip();
+        mnuDosya = new ToolStripMenuItem();
+        mnuGecmisKaydet = new ToolStripMenuItem();
+        mnuAyirici = new ToolStripSeparator();
+        mnuCikis = new ToolStripMenuItem();
+        mnuHizliSecim = new ToolStripMenuItem();
         tblDiller = new TableLayoutPanel();
         lblKaynak = new Label();
         cmbKaynak = new ComboBox();
@@ -51,6 +57,40 @@ partial class AnaForm
         pnlButonlar.SuspendLayout();
         statusStrip1.SuspendLayout();
         SuspendLayout();
+        //
+        // menuStrip1
+        //
+        menuStrip1.Items.AddRange(new ToolStripItem[] { mnuDosya, mnuHizliSecim });
+        menuStrip1.Name = "menuStrip1";
+        menuStrip1.TabIndex = 4;
+        //
+        // mnuDosya
+        //
+        mnuDosya.DropDownItems.AddRange(new ToolStripItem[] { mnuGecmisKaydet, mnuAyirici, mnuCikis });
+        mnuDosya.Name = "mnuDosya";
+        mnuDosya.Text = "&Dosya";
+        //
+        // mnuGecmisKaydet
+        //
+        mnuGecmisKaydet.Name = "mnuGecmisKaydet";
+        mnuGecmisKaydet.ShortcutKeys = Keys.Control | Keys.S;
+        mnuGecmisKaydet.Text = "Çeviri &Geçmişini Kaydet...";
+        mnuGecmisKaydet.Click += btnGecmisKaydet_Click;
+        //
+        // mnuAyirici
+        //
+        mnuAyirici.Name = "mnuAyirici";
+        //
+        // mnuCikis
+        //
+        mnuCikis.Name = "mnuCikis";
+        mnuCikis.Text = "Çı&kış";
+        mnuCikis.Click += mnuCikis_Click;
+        //
+        // mnuHizliSecim
+        //
+        mnuHizliSecim.Name = "mnuHizliSecim";
+        mnuHizliSecim.Text = "&Hızlı Dil Seçimi";
         //
         // tblDiller
         //
@@ -335,7 +375,9 @@ partial class AnaForm
         Controls.Add(pnlButonlar);
         Controls.Add(grpGecmis);
         Controls.Add(tblDiller);
+        Controls.Add(menuStrip1);
         Controls.Add(statusStrip1);
+        MainMenuStrip = menuStrip1;
         KeyPreview = true;
         MinimumSize = new Size(760, 460);
         Name = "AnaForm";
@@ -360,6 +402,12 @@ partial class AnaForm
 
     #endregion
 
+    private MenuStrip menuStrip1;
+    private ToolStripMenuItem mnuDosya;
+    private ToolStripMenuItem mnuGecmisKaydet;
+    private ToolStripSeparator mnuAyirici;
+    private ToolStripMenuItem mnuCikis;
+    private ToolStripMenuItem mnuHizliSecim;
     private TableLayoutPanel tblDiller;
     private Label lblKaynak;
     private ComboBox cmbKaynak;
