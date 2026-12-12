@@ -51,7 +51,7 @@ public sealed class CeviriServisi : ICeviriServisi
                        $"&langpair={Uri.EscapeDataString(kaynakKodu)}|{Uri.EscapeDataString(hedef.Kod)}";
 
         string json = await IstekGonderAsync(adres, iptal);
-        MyMemoryCevabi cevap = CevabiCozumle(json);
+        MyMemoryCevabi cevap = CevabiCozumle(json, hedef);
 
         string ceviri = WebUtility.HtmlDecode(cevap.ResponseData!.TranslatedText ?? string.Empty).Trim();
         Dil? algilanan = kaynak.OtomatikAlgila ? AlgilananDiliBul(cevap.ResponseData.DetectedLanguage) : null;
@@ -131,7 +131,7 @@ public sealed class CeviriServisi : ICeviriServisi
     /// JSON cevabını çözümler. MyMemory hata durumunda da HTTP 200 dönebilir; asıl durum
     /// "responseStatus" alanındadır ve hata mesajı "translatedText" içine yazılır.
     /// </summary>
-    internal static MyMemoryCevabi CevabiCozumle(string json)
+    internal static MyMemoryCevabi CevabiCozumle(string json, Dil hedef)
     {
         MyMemoryCevabi? cevap;
         try
@@ -152,6 +152,11 @@ public sealed class CeviriServisi : ICeviriServisi
 
         if (cevap.ResponseStatus != 200)
         {
+            // "Dili otomatik algıla" seçiliyken metin zaten hedef dildeyse servis aynı dil çiftini reddeder.
+            if ((cevap.ResponseDetails ?? "").Contains("DISTINCT LANGUAGES", StringComparison.OrdinalIgnoreCase))
+                throw new CeviriHatasi(CeviriHataTuru.Girdi,
+                    $"Metin zaten {hedef.Ad} görünüyor; kaynak ve hedef dil aynı olamaz. Farklı bir hedef dil seçin.");
+
             string ayrinti = string.IsNullOrWhiteSpace(cevap.ResponseDetails)
                 ? cevap.ResponseData.TranslatedText ?? ""
                 : cevap.ResponseDetails;
