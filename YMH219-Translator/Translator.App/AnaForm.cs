@@ -35,7 +35,12 @@ public partial class AnaForm : Form
         _okuyucu.Bitti += (_, _) =>
         {
             if (IsDisposed || !IsHandleCreated) return;
-            BeginInvoke(() => { if (!btnSesliOku.IsDisposed) btnSesliOku.Text = "🔊 Sesli Oku"; });
+            BeginInvoke(() =>
+            {
+                if (btnSesliOku.IsDisposed) return;
+                btnSesliOku.Text = "🔊 Sesli Oku";
+                if (lblDurum.Text?.StartsWith("Sesli okunuyor") == true) DurumYaz("Sesli okuma bitti.");
+            });
         };
         lblServis.Text = "Servis: " + _servis.Ad;
         _gecmis.Degisti += (_, _) => GecmisListesiniYenile();
@@ -334,6 +339,8 @@ public partial class AnaForm : Form
         finally
         {
             btnSesliOku.Enabled = true;
+            // Buton geçici olarak pasif olunca odak sonraki butona kayar; durdurmak için tekrar basılabilsin.
+            btnSesliOku.Focus();
         }
     }
 
