@@ -20,6 +20,18 @@ public sealed class OllamaIstemcisi : ILlmIstemcisi
 {
     public const string VarsayilanAdres = "http://localhost:11434";
 
+    /// <summary>
+    /// Varsayılan model: Google Gemma 3 (4B). Türkçesi küçük modellere göre belirgin şekilde iyidir
+    /// ve 8 GB ekran kartında rahat çalışır. Yüklemek için: ollama pull gemma3:4b
+    /// </summary>
+    public const string VarsayilanModel = "gemma3:4b";
+
+    /// <summary>
+    /// Model ilk istekte diskten belleğe/ekran kartına yüklenir; denemelerde bu ~95 sn sürdü.
+    /// Bu yüzden zaman aşımı geniş tutulur (sonraki cevaplar genellikle birkaç saniyedir).
+    /// </summary>
+    public static readonly TimeSpan VarsayilanZamanAsimi = TimeSpan.FromMinutes(5);
+
     private static readonly JsonSerializerOptions JsonAyarlari = new()
     {
         PropertyNameCaseInsensitive = true,
@@ -33,11 +45,11 @@ public sealed class OllamaIstemcisi : ILlmIstemcisi
 
     /// <param name="adres">Ollama adresi; verilmezse http://localhost:11434.</param>
     /// <param name="istemci">Test için farklı bir HttpClient verilebilir.</param>
-    /// <param name="zamanAsimi">Yerel modeller ilk istekte modeli belleğe yüklerken yavaş olabilir; varsayılan 120 sn.</param>
+    /// <param name="zamanAsimi">Verilmezse <see cref="VarsayilanZamanAsimi"/> (5 dk).</param>
     public OllamaIstemcisi(string? adres = null, HttpClient? istemci = null, TimeSpan? zamanAsimi = null)
     {
         Adres = new Uri(adres ?? VarsayilanAdres);
-        _istemci = istemci ?? new HttpClient { Timeout = zamanAsimi ?? TimeSpan.FromSeconds(120) };
+        _istemci = istemci ?? new HttpClient { Timeout = zamanAsimi ?? VarsayilanZamanAsimi };
     }
 
     public async Task<string> TamamlaAsync(IReadOnlyList<SohbetMesaji> mesajlar, string model, CancellationToken iptal = default)
