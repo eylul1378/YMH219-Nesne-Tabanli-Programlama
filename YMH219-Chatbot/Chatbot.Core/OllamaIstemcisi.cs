@@ -89,6 +89,10 @@ public sealed class OllamaIstemcisi : ILlmIstemcisi
         if (string.IsNullOrEmpty(icerik))
             throw new ChatHatasi(ChatHataTuru.Servis, "Model boş bir cevap döndürdü. Mesajı tekrar göndermeyi deneyin.");
 
+        // Model uzunluk sınırına ulaşıp cevabı yarıda bıraktıysa kullanıcı bunu bilsin.
+        if (cevap!.DoneReason == "length")
+            icerik += "\n\n(… cevap uzunluk sınırına ulaştığı için yarıda kaldı. Devamı için \"devam et\" yazabilirsiniz.)";
+
         return icerik;
     }
 
@@ -212,6 +216,7 @@ public sealed class OllamaIstemcisi : ILlmIstemcisi
     {
         public OllamaMesaj? Message { get; set; }
         public bool Done { get; set; }
+        [JsonPropertyName("done_reason")] public string? DoneReason { get; set; }
         public string? Error { get; set; }
     }
 
