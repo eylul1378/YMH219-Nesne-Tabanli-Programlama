@@ -5,6 +5,8 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Chatbot.Core", "Chatbot.Core\Chatbot.Core.csproj", "{351BE7D2-18E1-4A02-89CB-B12CE433C773}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Chatbot.App", "Chatbot.App\Chatbot.App.csproj", "{147EDE80-DC05-4305-BEE0-9BFDA9A7E8C4}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +29,18 @@ Global
 		{351BE7D2-18E1-4A02-89CB-B12CE433C773}.Release|x64.Build.0 = Release|Any CPU
 		{351BE7D2-18E1-4A02-89CB-B12CE433C773}.Release|x86.ActiveCfg = Release|Any CPU
 		{351BE7D2-18E1-4A02-89CB-B12CE433C773}.Release|x86.Build.0 = Release|Any CPU
+		{147EDE80-DC05-4305-BEE0-9BFDA9A7E8C4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{147EDE80-DC05-4305-BEE0-9BFDA9A7E8C4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{147EDE80-DC05-4305-BEE0-9BFDA9A7E8C4}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{147EDE80-DC05-4305-BEE0-9BFDA9A7E8C4}.Debug|x64.Build.0 = Debug|Any CPU
+		{147EDE80-DC05-4305-BEE0-9BFDA9A7E8C4}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{147EDE80-DC05-4305-BEE0-9BFDA9A7E8C4}.Debug|x86.Build.0 = Debug|Any CPU
+		{147EDE80-DC05-4305-BEE0-9BFDA9A7E8C4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{147EDE80-DC05-4305-BEE0-9BFDA9A7E8C4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{147EDE80-DC05-4305-BEE0-9BFDA9A7E8C4}.Release|x64.ActiveCfg = Release|Any CPU
+		{147EDE80-DC05-4305-BEE0-9BFDA9A7E8C4}.Release|x64.Build.0 = Release|Any CPU
+		{147EDE80-DC05-4305-BEE0-9BFDA9A7E8C4}.Release|x86.ActiveCfg = Release|Any CPU
+		{147EDE80-DC05-4305-BEE0-9BFDA9A7E8C4}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
