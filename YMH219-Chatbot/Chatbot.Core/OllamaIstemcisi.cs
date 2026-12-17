@@ -62,6 +62,7 @@ public sealed class OllamaIstemcisi : ILlmIstemcisi
         {
             Model = model,
             Stream = false,
+            KeepAlive = BellekteKalmaSuresi,
             Messages = mesajlar.Select(m => new OllamaMesaj { Role = m.ApiRolu, Content = m.Icerik }).ToList()
         };
 
@@ -89,6 +90,35 @@ public sealed class OllamaIstemcisi : ILlmIstemcisi
             throw new ChatHatasi(ChatHataTuru.Servis, "Model boş bir cevap döndürdü. Mesajı tekrar göndermeyi deneyin.");
 
         return icerik;
+    }
+
+    /// <summary>
+    /// Model kullanılmadığında bu süre kadar bellekte tutulur (Ollama'nın varsayılanı 5 dk).
+    /// Sohbet arasında uzun düşünen kullanıcı için model tekrar tekrar yüklenmesin diye uzatılır.
+    /// </summary>
+    public const string BellekteKalmaSuresi = "15m";
+
+    /// <summary>
+    /// Ollama'da istem (prompt) olmadan /api/generate çağrılırsa model yalnızca belleğe yüklenir.
+    /// Böylece kullanıcı ilk mesajını yazarken model arka planda hazırlanmış olur.
+    /// </summary>
+    public async Task ModeliHazirlaAsync(string model, CancellationToken iptal = default)
+    {
+        if (string.IsNullOrWhiteSpace(model))
+            throw new ChatHatasi(ChatHataTuru.Model, "Kullanılacak model seçilmedi.");
+
+        // Yalnızca yüklemek yetmiyor: ekran kartı ilk üretimde ayrıca ısınıyor (denemede ilk cevap ~13 sn sürdü).
+        // Bu yüzden tek kelimelik küçük bir üretim yaptırılır (num_predict = 1).
+        var istek = new OllamaYuklemeIstegi
+        {
+            Model = model,
+            KeepAlive = BellekteKalmaSuresi,
+            Prompt = "Merhaba",
+            Stream = false,
+            Options = new Dictionary<string, int> { ["num_predict"] = 1 }
+        };
+        using HttpResponseMessage yanit = await GonderAsync(
+            () => _istemci.PostAsJsonAsync(new Uri(Adres, "/api/generate"), istek, JsonAyarlari, iptal), model, iptal);
     }
 
     public async Task<IReadOnlyList<string>> ModelleriGetirAsync(CancellationToken iptal = default)
@@ -160,6 +190,16 @@ public sealed class OllamaIstemcisi : ILlmIstemcisi
         [JsonPropertyName("model")] public string Model { get; set; } = "";
         [JsonPropertyName("messages")] public List<OllamaMesaj> Messages { get; set; } = new();
         [JsonPropertyName("stream")] public bool Stream { get; set; }
+        [JsonPropertyName("keep_alive")] public string? KeepAlive { get; set; }
+    }
+
+    private sealed class OllamaYuklemeIstegi
+    {
+        [JsonPropertyName("model")] public string Model { get; set; } = "";
+        [JsonPropertyName("keep_alive")] public string? KeepAlive { get; set; }
+        [JsonPropertyName("prompt")] public string? Prompt { get; set; }
+        [JsonPropertyName("stream")] public bool Stream { get; set; }
+        [JsonPropertyName("options")] public Dictionary<string, int>? Options { get; set; }
     }
 
     private sealed class OllamaMesaj

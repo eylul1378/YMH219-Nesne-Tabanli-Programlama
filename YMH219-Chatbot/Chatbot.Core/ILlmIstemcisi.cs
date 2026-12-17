@@ -15,6 +15,12 @@ public interface ILlmIstemcisi
 
     /// <summary>Kullanılabilir modellerin adlarını döndürür.</summary>
     Task<IReadOnlyList<string>> ModelleriGetirAsync(CancellationToken iptal = default);
+
+    /// <summary>
+    /// Modeli önceden belleğe yükler (ısıtma). Yerel modellerde ilk mesajın uzun sürmemesi için
+    /// uygulama açılırken arka planda çağrılır. Bulut API'lerinde bir şey yapmasına gerek yoktur.
+    /// </summary>
+    Task ModeliHazirlaAsync(string model, CancellationToken iptal = default);
 }
 
 /// <summary>Sohbet hatasının türü; arayüz buna göre başlık ve ikon seçer.</summary>

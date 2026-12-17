@@ -48,6 +48,9 @@ public class ChatServisi
         return botMesaji;
     }
 
+    /// <summary>Seçili modeli önceden belleğe yükler (ilk mesajın hızlı cevaplanması için).</summary>
+    public Task ModeliHazirlaAsync(CancellationToken iptal = default) => _istemci.ModeliHazirlaAsync(Model, iptal);
+
     /// <summary>Servisteki kullanılabilir modelleri listeler.</summary>
     public Task<IReadOnlyList<string>> ModelleriGetirAsync(CancellationToken iptal = default) =>
         _istemci.ModelleriGetirAsync(iptal);
