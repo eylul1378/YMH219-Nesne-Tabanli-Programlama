@@ -7,7 +7,7 @@ namespace Chatbot.Core;
 
 /// <summary>
 /// Bilgisayarda yerel çalışan Ollama (https://ollama.com) servisine bağlanan istemci.
-/// Ücretsizdir, API anahtarı gerektirmez; varsayılan adres http://localhost:11434.
+/// Ücretsizdir, API anahtarı gerektirmez; varsayılan adres http://127.0.0.1:11434.
 /// </summary>
 /// <remarks>
 /// İstek:  POST /api/chat
@@ -18,7 +18,11 @@ namespace Chatbot.Core;
 /// </remarks>
 public sealed class OllamaIstemcisi : ILlmIstemcisi
 {
-    public const string VarsayilanAdres = "http://localhost:11434";
+    /// <summary>
+    /// "localhost" yerine 127.0.0.1 kullanılır: Windows "localhost" için önce IPv6 (::1) dener ve reddedilen
+    /// bağlantıyı tekrar dener; Ollama kapalıyken hata mesajı bu yüzden saniyelerce gecikiyordu.
+    /// </summary>
+    public const string VarsayilanAdres = "http://127.0.0.1:11434";
 
     /// <summary>
     /// Varsayılan model: Google Gemma 3 (4B). Türkçesi küçük modellere göre belirgin şekilde iyidir
@@ -43,7 +47,7 @@ public sealed class OllamaIstemcisi : ILlmIstemcisi
     public string Ad => "Ollama (yerel, ücretsiz)";
     public Uri Adres { get; }
 
-    /// <param name="adres">Ollama adresi; verilmezse http://localhost:11434.</param>
+    /// <param name="adres">Ollama adresi; verilmezse http://127.0.0.1:11434.</param>
     /// <param name="istemci">Test için farklı bir HttpClient verilebilir.</param>
     /// <param name="zamanAsimi">Verilmezse <see cref="VarsayilanZamanAsimi"/> (5 dk).</param>
     public OllamaIstemcisi(string? adres = null, HttpClient? istemci = null, TimeSpan? zamanAsimi = null)
