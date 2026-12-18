@@ -174,6 +174,69 @@ public partial class AnaForm : Form
     private void btnIptal_Click(object? sender, EventArgs e) => _iptal?.Cancel();
 
     // ---------------------------------------------------------------
+    // Sohbeti kaydetme / açma
+    // ---------------------------------------------------------------
+
+    private void mnuKaydet_Click(object? sender, EventArgs e)
+    {
+        if (_servis.Konusma.Mesajlar.Count == 0)
+        {
+            MessageBox.Show(this, "Kaydedilecek mesaj yok. Önce bot ile sohbet edin.", "Sohbeti Kaydet",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        dlgKaydet.FileName = $"sohbet_{DateTime.Now:yyyyMMdd_HHmm}";
+        if (dlgKaydet.ShowDialog(this) != DialogResult.OK) return;
+
+        try
+        {
+            SohbetDosyasi.Kaydet(_servis.Konusma, _servis.Model, dlgKaydet.FileName);
+            DurumYaz($"Sohbet kaydedildi: {Path.GetFileName(dlgKaydet.FileName)}");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            MessageBox.Show(this, "Sohbet kaydedilemedi:\n" + ex.Message, "Sohbeti Kaydet",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private void mnuAc_Click(object? sender, EventArgs e)
+    {
+        if (Gonderiliyor) return;
+        if (dlgAc.ShowDialog(this) != DialogResult.OK) return;
+
+        SohbetDosyasi.Kayit kayit;
+        try
+        {
+            kayit = SohbetDosyasi.Oku(dlgAc.FileName);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            // FileNotFoundException IOException'dan türer; InvalidDataException ise türemez, ayrıca yakalanır.
+            MessageBox.Show(this, "Sohbet açılamadı:\n" + ex.Message, "Sohbet Aç",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        SohbetDosyasi.KonusmayaAktar(kayit, _servis.Konusma);
+        SohbetiYenidenCiz();
+        _gorunum.NotYaz($"\"{Path.GetFileName(dlgAc.FileName)}\" açıldı ({kayit.Mesajlar.Count} mesaj). " +
+                        "Sohbete kaldığın yerden devam edebilirsin; bot bu mesajları hatırlar.");
+        DurumYaz($"Sohbet açıldı: {Path.GetFileName(dlgAc.FileName)}");
+    }
+
+    /// <summary>Konuşmadaki tüm mesajları ekrana baştan yazar.</summary>
+    private void SohbetiYenidenCiz()
+    {
+        _gorunum.Temizle();
+        foreach (var mesaj in _servis.Konusma.Mesajlar)
+            _gorunum.MesajYaz(mesaj);
+    }
+
+    private void mnuCikis_Click(object? sender, EventArgs e) => Close();
+
+    // ---------------------------------------------------------------
     // Arayüz durumu
     // ---------------------------------------------------------------
 

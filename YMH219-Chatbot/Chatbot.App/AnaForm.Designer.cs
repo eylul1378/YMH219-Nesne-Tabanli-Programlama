@@ -33,11 +33,63 @@ partial class AnaForm
         prgIstek = new ToolStripProgressBar();
         lblServis = new ToolStripStatusLabel();
         tmrYaziyor = new System.Windows.Forms.Timer(components);
+        menuStrip1 = new MenuStrip();
+        mnuSohbet = new ToolStripMenuItem();
+        mnuAc = new ToolStripMenuItem();
+        mnuKaydet = new ToolStripMenuItem();
+        mnuAyrac1 = new ToolStripSeparator();
+        mnuCikis = new ToolStripMenuItem();
+        dlgKaydet = new SaveFileDialog();
+        dlgAc = new OpenFileDialog();
         pnlUst.SuspendLayout();
         pnlAlt.SuspendLayout();
         pnlGonder.SuspendLayout();
         statusStrip1.SuspendLayout();
+        menuStrip1.SuspendLayout();
         SuspendLayout();
+        //
+        // menuStrip1
+        //
+        menuStrip1.Items.AddRange(new ToolStripItem[] { mnuSohbet });
+        menuStrip1.Name = "menuStrip1";
+        menuStrip1.TabIndex = 4;
+        //
+        // mnuSohbet
+        //
+        mnuSohbet.DropDownItems.AddRange(new ToolStripItem[] { mnuAc, mnuKaydet, mnuAyrac1, mnuCikis });
+        mnuSohbet.Name = "mnuSohbet";
+        mnuSohbet.Text = "&Sohbet";
+        //
+        // mnuAc
+        //
+        mnuAc.Name = "mnuAc";
+        mnuAc.ShortcutKeys = Keys.Control | Keys.O;
+        mnuAc.Text = "Sohbet &Aç...";
+        mnuAc.Click += mnuAc_Click;
+        //
+        // mnuKaydet
+        //
+        mnuKaydet.Name = "mnuKaydet";
+        mnuKaydet.ShortcutKeys = Keys.Control | Keys.S;
+        mnuKaydet.Text = "Sohbeti &Kaydet...";
+        mnuKaydet.Click += mnuKaydet_Click;
+        //
+        // mnuCikis
+        //
+        mnuCikis.Name = "mnuCikis";
+        mnuCikis.Text = "Çı&kış";
+        mnuCikis.Click += mnuCikis_Click;
+        //
+        // dlgKaydet
+        //
+        dlgKaydet.DefaultExt = "json";
+        dlgKaydet.Filter = "Sohbet dosyası (tekrar açılabilir) (*.json)|*.json|Metin dökümü (*.txt)|*.txt";
+        dlgKaydet.Title = "Sohbeti Kaydet";
+        //
+        // dlgAc
+        //
+        dlgAc.Filter = "Sohbet dosyası (*.json)|*.json";
+        dlgAc.Title = "Sohbet Aç";
         //
         // pnlUst
         //
@@ -196,6 +248,8 @@ partial class AnaForm
         Controls.Add(pnlAlt);
         Controls.Add(pnlUst);
         Controls.Add(statusStrip1);
+        Controls.Add(menuStrip1);
+        MainMenuStrip = menuStrip1;
         MinimumSize = new Size(640, 480);
         Name = "AnaForm";
         StartPosition = FormStartPosition.CenterScreen;
@@ -210,6 +264,8 @@ partial class AnaForm
         pnlGonder.ResumeLayout(false);
         statusStrip1.ResumeLayout(false);
         statusStrip1.PerformLayout();
+        menuStrip1.ResumeLayout(false);
+        menuStrip1.PerformLayout();
         ResumeLayout(false);
         PerformLayout();
     }
@@ -231,4 +287,12 @@ partial class AnaForm
     private ToolStripProgressBar prgIstek;
     private ToolStripStatusLabel lblServis;
     private System.Windows.Forms.Timer tmrYaziyor;
+    private MenuStrip menuStrip1;
+    private ToolStripMenuItem mnuSohbet;
+    private ToolStripMenuItem mnuAc;
+    private ToolStripMenuItem mnuKaydet;
+    private ToolStripSeparator mnuAyrac1;
+    private ToolStripMenuItem mnuCikis;
+    private SaveFileDialog dlgKaydet;
+    private OpenFileDialog dlgAc;
 }
