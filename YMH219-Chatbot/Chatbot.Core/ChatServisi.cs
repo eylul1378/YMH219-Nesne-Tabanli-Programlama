@@ -14,7 +14,7 @@ public class ChatServisi
 
     public Konusma Konusma { get; }
 
-    /// <summary>Kullanılacak model adı (ör. "qwen2.5:3b").</summary>
+    /// <summary>Kullanılacak model adı (ör. "gemma3:4b"); sohbet sırasında değiştirilebilir.</summary>
     public string Model { get; set; }
 
     public string ServisAdi => _istemci.Ad;

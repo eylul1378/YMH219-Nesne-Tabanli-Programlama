@@ -19,6 +19,8 @@ partial class AnaForm
     {
         components = new System.ComponentModel.Container();
         pnlUst = new FlowLayoutPanel();
+        lblModel = new Label();
+        cmbModel = new ComboBox();
         lblModelDurumu = new Label();
         btnYenidenDene = new Button();
         rtbSohbet = new RichTextBox();
@@ -94,6 +96,8 @@ partial class AnaForm
         // pnlUst
         //
         pnlUst.BackColor = Color.FromArgb(245, 247, 250);
+        pnlUst.Controls.Add(lblModel);
+        pnlUst.Controls.Add(cmbModel);
         pnlUst.Controls.Add(lblModelDurumu);
         pnlUst.Controls.Add(btnYenidenDene);
         pnlUst.Dock = DockStyle.Top;
@@ -102,6 +106,22 @@ partial class AnaForm
         pnlUst.Size = new Size(900, 46);
         pnlUst.TabIndex = 2;
         pnlUst.WrapContents = false;
+        //
+        // lblModel
+        //
+        lblModel.AutoSize = true;
+        lblModel.Margin = new Padding(3, 8, 0, 0);
+        lblModel.Name = "lblModel";
+        lblModel.Text = "Model:";
+        //
+        // cmbModel
+        //
+        cmbModel.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbModel.Margin = new Padding(3, 4, 14, 0);
+        cmbModel.Name = "cmbModel";
+        cmbModel.Size = new Size(170, 23);
+        cmbModel.TabIndex = 4;
+        cmbModel.SelectedIndexChanged += cmbModel_SelectedIndexChanged;
         //
         // lblModelDurumu
         //
@@ -273,6 +293,8 @@ partial class AnaForm
     #endregion
 
     private FlowLayoutPanel pnlUst;
+    private Label lblModel;
+    private ComboBox cmbModel;
     private Label lblModelDurumu;
     private Button btnYenidenDene;
     private RichTextBox rtbSohbet;

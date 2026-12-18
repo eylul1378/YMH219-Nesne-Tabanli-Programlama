@@ -24,13 +24,74 @@ public partial class AnaForm : Form
 
     private void AnaForm_Load(object? sender, EventArgs e)
     {
-        lblServis.Text = $"Servis: {_servis.ServisAdi}   Model: {_servis.Model}";
+        ServisBilgisiniYaz();
+        _modelListesiDolduruluyor = true;
+        cmbModel.Items.Add(_servis.Model);
+        cmbModel.SelectedIndex = 0;
+        _modelListesiDolduruluyor = false;
         _gorunum.NotYaz("Merhaba! Bir mesaj yazarak sohbete başlayabilirsin. Bot önceki mesajlarını hatırlar.");
         ArayuzuGuncelle();
         ActiveControl = txtMesaj;
     }
 
-    private async void AnaForm_Shown(object? sender, EventArgs e) => await ModeliHazirlaAsync();
+    private async void AnaForm_Shown(object? sender, EventArgs e)
+    {
+        await ModelleriDoldurAsync();
+        await ModeliHazirlaAsync();
+    }
+
+    private void ServisBilgisiniYaz() => lblServis.Text = $"Servis: {_servis.ServisAdi}   Model: {_servis.Model}";
+
+    // ---------------------------------------------------------------
+    // Model seçimi
+    // ---------------------------------------------------------------
+
+    private bool _modelListesiDolduruluyor;
+
+    /// <summary>Ollama'da yüklü modelleri listeye doldurur. Servis kapalıysa mevcut model listede kalır.</summary>
+    private async Task ModelleriDoldurAsync()
+    {
+        IReadOnlyList<string> modeller;
+        try
+        {
+            modeller = await _servis.ModelleriGetirAsync();
+        }
+        catch (ChatHatasi)
+        {
+            return; // bağlantı hatası model hazırlanırken kullanıcıya gösterilir
+        }
+
+        _modelListesiDolduruluyor = true;
+        cmbModel.BeginUpdate();
+        cmbModel.Items.Clear();
+        foreach (string model in modeller.Order())
+            cmbModel.Items.Add(model);
+        if (!cmbModel.Items.Contains(_servis.Model))
+            cmbModel.Items.Insert(0, _servis.Model); // seçili model yüklü değilse de görünsün (hata mesajı ona göre gelir)
+        cmbModel.SelectedItem = _servis.Model;
+        cmbModel.EndUpdate();
+        _modelListesiDolduruluyor = false;
+    }
+
+    private async void cmbModel_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        if (_modelListesiDolduruluyor || cmbModel.SelectedItem is not string secilen || secilen == _servis.Model)
+            return;
+
+        if (Gonderiliyor)
+        {
+            // Cevap beklenirken model değiştirilmez; seçim eski modele geri alınır.
+            _modelListesiDolduruluyor = true;
+            cmbModel.SelectedItem = _servis.Model;
+            _modelListesiDolduruluyor = false;
+            return;
+        }
+
+        _servis.Model = secilen;
+        ServisBilgisiniYaz();
+        _gorunum.NotYaz($"Model değiştirildi: {secilen}. Sohbet geçmişi korunuyor; yeni model önceki mesajları da görür.");
+        await ModeliHazirlaAsync();
+    }
 
     // ---------------------------------------------------------------
     // Model hazırlama (ısıtma)
@@ -65,7 +126,11 @@ public partial class AnaForm : Form
         ArayuzuGuncelle();
     }
 
-    private async void btnYenidenDene_Click(object? sender, EventArgs e) => await ModeliHazirlaAsync();
+    private async void btnYenidenDene_Click(object? sender, EventArgs e)
+    {
+        await ModelleriDoldurAsync();
+        await ModeliHazirlaAsync();
+    }
 
     // ---------------------------------------------------------------
     // Mesaj gönderme
@@ -246,6 +311,7 @@ public partial class AnaForm : Form
         btnGonder.Enabled = !gonderiliyor;
         btnGonder.BackColor = gonderiliyor ? Color.Gray : Color.FromArgb(25, 118, 210);
         btnIptal.Enabled = gonderiliyor;
+        cmbModel.Enabled = !gonderiliyor;   // cevap beklenirken model değiştirilmez
         txtMesaj.ReadOnly = gonderiliyor;
         prgIstek.Visible = gonderiliyor;
 
