@@ -40,6 +40,8 @@ partial class AnaForm
         toolTip1 = new ToolTip(components);
         menuStrip1 = new MenuStrip();
         mnuSohbet = new ToolStripMenuItem();
+        mnuYeniSohbet = new ToolStripMenuItem();
+        mnuAyrac0 = new ToolStripSeparator();
         mnuAc = new ToolStripMenuItem();
         mnuKaydet = new ToolStripMenuItem();
         mnuAyrac1 = new ToolStripSeparator();
@@ -63,9 +65,16 @@ partial class AnaForm
         //
         // mnuSohbet
         //
-        mnuSohbet.DropDownItems.AddRange(new ToolStripItem[] { mnuAc, mnuKaydet, mnuAyrac1, mnuTalimat, mnuAyrac2, mnuCikis });
+        mnuSohbet.DropDownItems.AddRange(new ToolStripItem[] { mnuYeniSohbet, mnuAyrac0, mnuAc, mnuKaydet, mnuAyrac1, mnuTalimat, mnuAyrac2, mnuCikis });
         mnuSohbet.Name = "mnuSohbet";
         mnuSohbet.Text = "&Sohbet";
+        //
+        // mnuYeniSohbet
+        //
+        mnuYeniSohbet.Name = "mnuYeniSohbet";
+        mnuYeniSohbet.ShortcutKeys = Keys.Control | Keys.N;
+        mnuYeniSohbet.Text = "&Yeni Sohbet (Geçmişi Temizle)";
+        mnuYeniSohbet.Click += mnuYeniSohbet_Click;
         //
         // mnuAc
         //
@@ -344,6 +353,8 @@ partial class AnaForm
     private ToolTip toolTip1;
     private MenuStrip menuStrip1;
     private ToolStripMenuItem mnuSohbet;
+    private ToolStripMenuItem mnuYeniSohbet;
+    private ToolStripSeparator mnuAyrac0;
     private ToolStripMenuItem mnuAc;
     private ToolStripMenuItem mnuKaydet;
     private ToolStripSeparator mnuAyrac1;

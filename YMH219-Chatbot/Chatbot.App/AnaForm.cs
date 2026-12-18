@@ -34,7 +34,7 @@ public partial class AnaForm : Form
             _servis.Konusma.SistemTalimati = BotRolleri.GenelAsistan.Talimat;
         RolKutusunuDoldur();
 
-        _gorunum.NotYaz("Merhaba! Bir mesaj yazarak sohbete başlayabilirsin. Bot önceki mesajlarını hatırlar.");
+        _gorunum.NotYaz("Merhaba! Bir mesaj yazarak sohbete başlayabilirsin. Bot önceki mesajlarını hatırlar. Komutlar için /yardim yaz.");
         ArayuzuGuncelle();
         ActiveControl = txtMesaj;
     }
@@ -236,6 +236,12 @@ public partial class AnaForm : Form
         string metin = txtMesaj.Text.Trim();
         if (metin.Length == 0) return;
 
+        if (metin.StartsWith('/'))
+        {
+            KomutuIsle(metin);
+            return;
+        }
+
         _gorunum.MesajYaz(new SohbetMesaji(MesajRolu.Kullanici, metin));
         txtMesaj.Clear();
 
@@ -311,6 +317,56 @@ public partial class AnaForm : Form
     }
 
     private void btnIptal_Click(object? sender, EventArgs e) => _iptal?.Cancel();
+
+    // ---------------------------------------------------------------
+    // Komutlar ve geçmişi temizleme
+    // ---------------------------------------------------------------
+
+    private const string KomutYardimi =
+        "Komutlar:  /temizle → sohbet geçmişini siler (rol ve model korunur)   •   /yardim → bu listeyi gösterir\n" +
+        "Kısayollar:  Enter gönder  •  Shift+Enter yeni satır  •  Esc iptal  •  Ctrl+N yeni sohbet  •  Ctrl+S kaydet  •  Ctrl+O aç  •  Ctrl+T talimat";
+
+    /// <summary>"/" ile başlayan mesajlar modele gönderilmez, uygulama içinde işlenir.</summary>
+    private void KomutuIsle(string metin)
+    {
+        string komut = metin.Split(' ', 2)[0].ToLowerInvariant();
+        txtMesaj.Clear();
+        switch (komut)
+        {
+            case "/temizle":
+            case "/yeni":
+                GecmisiTemizle();
+                break;
+            case "/yardim":
+            case "/yardım":
+                _gorunum.NotYaz(KomutYardimi);
+                break;
+            default:
+                _gorunum.NotYaz($"Bilinmeyen komut: {komut}. Kullanılabilir komutlar için /yardim yazın.", hata: true);
+                break;
+        }
+    }
+
+    private void mnuYeniSohbet_Click(object? sender, EventArgs e)
+    {
+        if (Gonderiliyor) return;
+        if (_servis.Konusma.Mesajlar.Count > 0 &&
+            MessageBox.Show(this, "Sohbet geçmişi silinecek ve bot önceki mesajları unutacak.\nDevam edilsin mi?",
+                "Yeni Sohbet", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            return;
+        GecmisiTemizle();
+    }
+
+    /// <summary>Konuşma geçmişini siler; sistem talimatı (rol) ve model korunur.</summary>
+    private void GecmisiTemizle()
+    {
+        int silinen = _servis.Konusma.Mesajlar.Count;
+        _servis.Konusma.Temizle();
+        _gorunum.Temizle();
+        _gorunum.NotYaz($"Sohbet geçmişi temizlendi ({silinen} mesaj silindi). Bot önceki mesajları artık hatırlamıyor.");
+        DurumYaz("Yeni sohbet başladı.");
+        txtMesaj.Focus();
+    }
 
     // ---------------------------------------------------------------
     // Sohbeti kaydetme / açma
