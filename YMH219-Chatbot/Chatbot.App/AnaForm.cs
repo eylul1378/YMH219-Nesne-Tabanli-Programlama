@@ -29,6 +29,11 @@ public partial class AnaForm : Form
         cmbModel.Items.Add(_servis.Model);
         cmbModel.SelectedIndex = 0;
         _modelListesiDolduruluyor = false;
+
+        if (string.IsNullOrWhiteSpace(_servis.Konusma.SistemTalimati))
+            _servis.Konusma.SistemTalimati = BotRolleri.GenelAsistan.Talimat;
+        RolKutusunuDoldur();
+
         _gorunum.NotYaz("Merhaba! Bir mesaj yazarak sohbete başlayabilirsin. Bot önceki mesajlarını hatırlar.");
         ArayuzuGuncelle();
         ActiveControl = txtMesaj;
@@ -91,6 +96,75 @@ public partial class AnaForm : Form
         ServisBilgisiniYaz();
         _gorunum.NotYaz($"Model değiştirildi: {secilen}. Sohbet geçmişi korunuyor; yeni model önceki mesajları da görür.");
         await ModeliHazirlaAsync();
+    }
+
+    // ---------------------------------------------------------------
+    // Bot rolü (sistem talimatı)
+    // ---------------------------------------------------------------
+
+    /// <summary>Listede kullanıcının kendi talimatını yazmasını sağlayan seçenek.</summary>
+    private static readonly BotRolu OzelRol = new("Özel talimat…", "");
+    private bool _rolKutusuGuncelleniyor;
+
+    private void RolKutusunuDoldur()
+    {
+        _rolKutusuGuncelleniyor = true;
+        cmbRol.Items.Clear();
+        foreach (var rol in BotRolleri.Tumu)
+            cmbRol.Items.Add(rol);
+        cmbRol.Items.Add(OzelRol);
+        _rolKutusuGuncelleniyor = false;
+        RolKutusunuEsitle();
+    }
+
+    /// <summary>Kutudaki seçimi konuşmanın mevcut sistem talimatına göre ayarlar (ör. dosyadan açınca).</summary>
+    private void RolKutusunuEsitle()
+    {
+        _rolKutusuGuncelleniyor = true;
+        cmbRol.SelectedItem = (object?)BotRolleri.TalimattanBul(_servis.Konusma.SistemTalimati) ?? OzelRol;
+        _rolKutusuGuncelleniyor = false;
+        toolTip1.SetToolTip(cmbRol, _servis.Konusma.SistemTalimati);
+    }
+
+    private void cmbRol_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        if (_rolKutusuGuncelleniyor || cmbRol.SelectedItem is not BotRolu secilen) return;
+
+        if (ReferenceEquals(secilen, OzelRol))
+            OzelTalimatYaz();
+        else
+            TalimatiUygula(secilen.Talimat);
+    }
+
+    /// <summary>Menüden veya rol listesinden açılır; mevcut talimat düzenlenebilir.</summary>
+    private void mnuTalimat_Click(object? sender, EventArgs e)
+    {
+        if (!Gonderiliyor) OzelTalimatYaz();
+    }
+
+    private void OzelTalimatYaz()
+    {
+        using var form = new TalimatFormu(_servis.Konusma.SistemTalimati);
+        if (form.ShowDialog(this) == DialogResult.OK)
+            TalimatiUygula(form.Talimat);
+        else
+            RolKutusunuEsitle(); // vazgeçildi: önceki seçime dön
+    }
+
+    private void TalimatiUygula(string talimat)
+    {
+        if (talimat == _servis.Konusma.SistemTalimati)
+        {
+            RolKutusunuEsitle();
+            return;
+        }
+
+        _servis.Konusma.SistemTalimati = talimat;
+        RolKutusunuEsitle();
+        string ad = BotRolleri.TalimattanBul(talimat)?.Ad ?? "Özel talimat";
+        _gorunum.NotYaz($"Bot rolü değişti: {ad}. Yeni rol sonraki mesajlardan itibaren geçerli.");
+        DurumYaz($"Bot rolü: {ad}");
+        txtMesaj.Focus();
     }
 
     // ---------------------------------------------------------------
@@ -285,6 +359,9 @@ public partial class AnaForm : Form
         }
 
         SohbetDosyasi.KonusmayaAktar(kayit, _servis.Konusma);
+        if (string.IsNullOrWhiteSpace(_servis.Konusma.SistemTalimati))
+            _servis.Konusma.SistemTalimati = BotRolleri.GenelAsistan.Talimat;
+        RolKutusunuEsitle();
         SohbetiYenidenCiz();
         _gorunum.NotYaz($"\"{Path.GetFileName(dlgAc.FileName)}\" açıldı ({kayit.Mesajlar.Count} mesaj). " +
                         "Sohbete kaldığın yerden devam edebilirsin; bot bu mesajları hatırlar.");
@@ -312,6 +389,7 @@ public partial class AnaForm : Form
         btnGonder.BackColor = gonderiliyor ? Color.Gray : Color.FromArgb(25, 118, 210);
         btnIptal.Enabled = gonderiliyor;
         cmbModel.Enabled = !gonderiliyor;   // cevap beklenirken model değiştirilmez
+        cmbRol.Enabled = !gonderiliyor;
         txtMesaj.ReadOnly = gonderiliyor;
         prgIstek.Visible = gonderiliyor;
 

@@ -21,6 +21,8 @@ partial class AnaForm
         pnlUst = new FlowLayoutPanel();
         lblModel = new Label();
         cmbModel = new ComboBox();
+        lblRol = new Label();
+        cmbRol = new ComboBox();
         lblModelDurumu = new Label();
         btnYenidenDene = new Button();
         rtbSohbet = new RichTextBox();
@@ -35,11 +37,14 @@ partial class AnaForm
         prgIstek = new ToolStripProgressBar();
         lblServis = new ToolStripStatusLabel();
         tmrYaziyor = new System.Windows.Forms.Timer(components);
+        toolTip1 = new ToolTip(components);
         menuStrip1 = new MenuStrip();
         mnuSohbet = new ToolStripMenuItem();
         mnuAc = new ToolStripMenuItem();
         mnuKaydet = new ToolStripMenuItem();
         mnuAyrac1 = new ToolStripSeparator();
+        mnuTalimat = new ToolStripMenuItem();
+        mnuAyrac2 = new ToolStripSeparator();
         mnuCikis = new ToolStripMenuItem();
         dlgKaydet = new SaveFileDialog();
         dlgAc = new OpenFileDialog();
@@ -58,7 +63,7 @@ partial class AnaForm
         //
         // mnuSohbet
         //
-        mnuSohbet.DropDownItems.AddRange(new ToolStripItem[] { mnuAc, mnuKaydet, mnuAyrac1, mnuCikis });
+        mnuSohbet.DropDownItems.AddRange(new ToolStripItem[] { mnuAc, mnuKaydet, mnuAyrac1, mnuTalimat, mnuAyrac2, mnuCikis });
         mnuSohbet.Name = "mnuSohbet";
         mnuSohbet.Text = "&Sohbet";
         //
@@ -75,6 +80,13 @@ partial class AnaForm
         mnuKaydet.ShortcutKeys = Keys.Control | Keys.S;
         mnuKaydet.Text = "Sohbeti &Kaydet...";
         mnuKaydet.Click += mnuKaydet_Click;
+        //
+        // mnuTalimat
+        //
+        mnuTalimat.Name = "mnuTalimat";
+        mnuTalimat.ShortcutKeys = Keys.Control | Keys.T;
+        mnuTalimat.Text = "Sistem &Talimatını Düzenle...";
+        mnuTalimat.Click += mnuTalimat_Click;
         //
         // mnuCikis
         //
@@ -98,12 +110,14 @@ partial class AnaForm
         pnlUst.BackColor = Color.FromArgb(245, 247, 250);
         pnlUst.Controls.Add(lblModel);
         pnlUst.Controls.Add(cmbModel);
+        pnlUst.Controls.Add(lblRol);
+        pnlUst.Controls.Add(cmbRol);
         pnlUst.Controls.Add(lblModelDurumu);
         pnlUst.Controls.Add(btnYenidenDene);
         pnlUst.Dock = DockStyle.Top;
         pnlUst.Name = "pnlUst";
         pnlUst.Padding = new Padding(10, 8, 10, 4);
-        pnlUst.Size = new Size(900, 46);
+        pnlUst.Size = new Size(980, 46);
         pnlUst.TabIndex = 2;
         pnlUst.WrapContents = false;
         //
@@ -122,6 +136,22 @@ partial class AnaForm
         cmbModel.Size = new Size(170, 23);
         cmbModel.TabIndex = 4;
         cmbModel.SelectedIndexChanged += cmbModel_SelectedIndexChanged;
+        //
+        // lblRol
+        //
+        lblRol.AutoSize = true;
+        lblRol.Margin = new Padding(3, 8, 0, 0);
+        lblRol.Name = "lblRol";
+        lblRol.Text = "Rol:";
+        //
+        // cmbRol
+        //
+        cmbRol.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbRol.Margin = new Padding(3, 4, 14, 0);
+        cmbRol.Name = "cmbRol";
+        cmbRol.Size = new Size(270, 23);
+        cmbRol.TabIndex = 5;
+        cmbRol.SelectedIndexChanged += cmbRol_SelectedIndexChanged;
         //
         // lblModelDurumu
         //
@@ -170,7 +200,7 @@ partial class AnaForm
         pnlAlt.RowCount = 2;
         pnlAlt.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
         pnlAlt.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        pnlAlt.Size = new Size(900, 120);
+        pnlAlt.Size = new Size(980, 120);
         pnlAlt.TabIndex = 0;
         //
         // lblYaziyor
@@ -263,7 +293,7 @@ partial class AnaForm
         //
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(900, 680);
+        ClientSize = new Size(980, 680);
         Controls.Add(rtbSohbet);
         Controls.Add(pnlAlt);
         Controls.Add(pnlUst);
@@ -295,6 +325,8 @@ partial class AnaForm
     private FlowLayoutPanel pnlUst;
     private Label lblModel;
     private ComboBox cmbModel;
+    private Label lblRol;
+    private ComboBox cmbRol;
     private Label lblModelDurumu;
     private Button btnYenidenDene;
     private RichTextBox rtbSohbet;
@@ -309,11 +341,14 @@ partial class AnaForm
     private ToolStripProgressBar prgIstek;
     private ToolStripStatusLabel lblServis;
     private System.Windows.Forms.Timer tmrYaziyor;
+    private ToolTip toolTip1;
     private MenuStrip menuStrip1;
     private ToolStripMenuItem mnuSohbet;
     private ToolStripMenuItem mnuAc;
     private ToolStripMenuItem mnuKaydet;
     private ToolStripSeparator mnuAyrac1;
+    private ToolStripMenuItem mnuTalimat;
+    private ToolStripSeparator mnuAyrac2;
     private ToolStripMenuItem mnuCikis;
     private SaveFileDialog dlgKaydet;
     private OpenFileDialog dlgAc;
