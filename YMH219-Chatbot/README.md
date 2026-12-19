@@ -131,7 +131,8 @@ dotnet run --project YMH219-Chatbot/Chatbot.App
 - **Model seçimi:** Ollama'da yüklü modeller **Model** listesinde görünür; model değiştirildiğinde geçmiş korunur.
 - **Sohbeti dosyaya kaydetme / açma:** *Sohbet* menüsü
   - **Ctrl+S** → JSON (model, rol ve tüm mesajlar; tekrar açılıp kalındığı yerden devam edilebilir) veya TXT (okunabilir döküm)
-  - **Ctrl+O** → kayıtlı JSON sohbeti açar; bot açılan mesajları hatırlar. Bozuk dosyada uyarı verilir.
+  - **Ctrl+O** → kayıtlı JSON sohbeti açar; bot açılan mesajları hatırlar, rol geri yüklenir. Sohbetin kaydedildiği
+    model bu bilgisayarda yüklüyse o modele geçilir, yüklü değilse mevcut modelle devam edilir. Bozuk dosyada uyarı verilir.
 - **Geçmişi temizleme:** *Yeni Sohbet (Geçmişi Temizle)* menüsü (**Ctrl+N**, onay sorar) veya mesaj kutusuna
   `/temizle` yazmak. Rol ve model korunur. `/yardim` komutları ve kısayolları listeler.
 
