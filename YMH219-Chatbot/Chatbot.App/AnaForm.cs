@@ -179,7 +179,9 @@ public partial class AnaForm : Form
     {
         _modelHazir = false;
         btnYenidenDene.Visible = false;
-        ModelDurumuYaz($"● Model hazırlanıyor ({_servis.Model})... ilk açılışta biraz sürebilir", Color.DarkOrange);
+        // Üst çubukta kısa durum (rol ve model kutularının yanına sığsın), ayrıntı durum çubuğunda.
+        ModelDurumuYaz("● Model hazırlanıyor...", Color.DarkOrange);
+        DurumYaz($"{_servis.Model} belleğe yükleniyor; ilk açılışta bu işlem bir dakikaya kadar sürebilir...");
 
         try
         {
