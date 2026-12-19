@@ -424,6 +424,22 @@ public partial class AnaForm : Form
         _gorunum.NotYaz($"\"{Path.GetFileName(dlgAc.FileName)}\" açıldı ({kayit.Mesajlar.Count} mesaj). " +
                         "Sohbete kaldığın yerden devam edebilirsin; bot bu mesajları hatırlar.");
         DurumYaz($"Sohbet açıldı: {Path.GetFileName(dlgAc.FileName)}");
+        KayittakiModeleGec(kayit.Model);
+    }
+
+    /// <summary>
+    /// Sohbet hangi modelle kaydedildiyse, o model bu bilgisayarda yüklüyse ona geçilir.
+    /// Yüklü değilse mevcut modelle devam edilir ve kullanıcı bilgilendirilir.
+    /// </summary>
+    private void KayittakiModeleGec(string? model)
+    {
+        if (string.IsNullOrWhiteSpace(model) || model == _servis.Model) return;
+
+        if (cmbModel.Items.Contains(model))
+            cmbModel.SelectedItem = model; // seçim değişince model değişir, not yazılır ve model hazırlanır
+        else
+            _gorunum.NotYaz($"Bu sohbet \"{model}\" modeliyle kaydedilmiş, ancak bu model bu bilgisayarda yüklü değil. " +
+                            $"Sohbete {_servis.Model} ile devam ediliyor.");
     }
 
     /// <summary>Konuşmadaki tüm mesajları ekrana baştan yazar.</summary>
